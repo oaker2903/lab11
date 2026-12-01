@@ -1,5 +1,8 @@
 package it.unibo.oop.lab.streams;
 
+import static java.util.function.Function.identity;
+import static java.util.stream.Collectors.summingInt;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -7,8 +10,10 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -41,7 +46,27 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", identity()),
+
+        TO_LOWER("Convert to lowercase", String::toLowerCase),
+
+        COUNT_CHARS("Count chars", s -> String.valueOf(s.trim().length())),
+
+        N_LINES("Count lines", s -> String.valueOf(s.lines().count())),
+
+        ALPHA_ORDER(
+            "Order it alphabetically",
+            s -> Arrays.stream(s.split(" "))
+                .sorted()
+                .collect(Collectors.joining("\n"))
+        ),
+
+        COUNT_WORD(
+            "Count for each word",
+            s -> Arrays.stream(s.split(" "))
+                .collect(Collectors.groupingBy(identity(), summingInt(i -> 1)))
+                .toString()
+        );
 
         private final String commandName;
         private final Function<String, String> fun;
@@ -64,6 +89,7 @@ public final class LambdaFilter extends JFrame {
     private LambdaFilter() {
         super("Lambda filter GUI");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        // Main panel and layout
         final JPanel panel1 = new JPanel();
         final LayoutManager layout = new BorderLayout();
         panel1.setLayout(layout);
@@ -79,6 +105,9 @@ public final class LambdaFilter extends JFrame {
         centralPanel.add(right);
         panel1.add(centralPanel, BorderLayout.CENTER);
         final JButton apply = new JButton("Apply");
+        /*
+         * Behavior
+         */
         apply.addActionListener(ev ->
             right.setText(
                 ((Command) Objects.requireNonNull(combo.getSelectedItem()))
