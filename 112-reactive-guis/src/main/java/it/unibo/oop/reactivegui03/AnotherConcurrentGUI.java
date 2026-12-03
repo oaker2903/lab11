@@ -22,7 +22,9 @@ public final class AnotherConcurrentGUI extends JFrame {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    private static final long SLEEP_TIME_COUNTER = 10_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger(AnotherConcurrentGUI.class);
+    /** Label that shows the current counter value. */
     private final JLabel display = new JLabel();
 
     /**
@@ -50,8 +52,8 @@ public final class AnotherConcurrentGUI extends JFrame {
             @Override
             public void run() {
                 try {
-                    Thread.sleep(10000);
-                } catch(InterruptedException ex) {
+                    Thread.sleep(SLEEP_TIME_COUNTER);
+                } catch (final InterruptedException ex) {
                     LOGGER.error(ex.getMessage(), ex);
                 }
                 agent.stopCounting();
@@ -76,18 +78,16 @@ public final class AnotherConcurrentGUI extends JFrame {
      */
     private class Agent implements Runnable {
 
-        private int counter;
         private volatile boolean stop;
-        private volatile boolean isUp;
+        private volatile boolean isUp = true;
 
         @Override
         public void run() {
-            this.counter=0;
-            this.isUp = true;
+            int counter = 0;
             while (!this.stop) {
                 try {
                     // The EDT doesn't access `counter` anymore, it doesn't need to be volatile
-                    final var nextText = Integer.toString(this.counter);
+                    final var nextText = Integer.toString(counter);
                     SwingUtilities.invokeAndWait(() -> AnotherConcurrentGUI.this.display.setText(nextText));
                     counter += isUp ? 1 : -1;
                     Thread.sleep(100);
@@ -104,6 +104,7 @@ public final class AnotherConcurrentGUI extends JFrame {
         void decreaseCounting() {
             this.isUp = false;
         }
+
         void increaseCounting() {
             this.isUp = true;
         }

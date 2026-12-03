@@ -1,4 +1,5 @@
 package it.unibo.oop.reactivegui02;
+
 /**
  * Exercise on a reactive GUI.
  */
@@ -34,8 +35,8 @@ public final class Test {
     /**
      * Main to start the app.
      */
-    
-     public static void main() {
+
+    public static void main() {
         new ConcurrentGUI();
     }
 }

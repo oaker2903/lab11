@@ -22,6 +22,7 @@ public final class ConcurrentGUI extends JFrame {
     @Serial
     private static final long serialVersionUID = 1L;
     private static final Logger LOGGER = LoggerFactory.getLogger(ConcurrentGUI.class);
+    /** Label that shows the current counter value. */
     private final JLabel display = new JLabel();
 
     /**
@@ -65,16 +66,16 @@ public final class ConcurrentGUI extends JFrame {
          *
          */
         private volatile boolean stop;
-        private int counter;
 
         @Override
         public void run() {
+            int counter = 0;
             while (!this.stop) {
                 try {
                     // The EDT doesn't access `counter` anymore, it doesn't need to be volatile
-                    final var nextText = Integer.toString(this.counter);
+                    final var nextText = Integer.toString(counter);
                     SwingUtilities.invokeAndWait(() -> ConcurrentGUI.this.display.setText(nextText));
-                    this.counter++;
+                    counter++;
                     Thread.sleep(100);
                 } catch (InvocationTargetException | InterruptedException ex) {
                     LOGGER.error(ex.getMessage(), ex);
