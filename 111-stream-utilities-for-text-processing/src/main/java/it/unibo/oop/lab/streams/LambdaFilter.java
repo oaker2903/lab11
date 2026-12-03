@@ -48,7 +48,7 @@ public final class LambdaFilter extends JFrame {
          */
         IDENTITY("No modifications", identity()),
 
-        TO_LOWER("Convert to lowercase", String::toLowerCase),
+        TO_LOWER("Convert to lowercase", String::toLowerCase),  
 
         COUNT_CHARS("Count chars", s -> String.valueOf(s.trim().length())),
 
